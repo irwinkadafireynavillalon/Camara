@@ -1,0 +1,11 @@
+# 3D LUT - Noir Classic High Contrast
+TITLE "Noir Classic"
+LUT_3D_SIZE 2
+0.0 0.0 0.0
+0.7 0.7 0.7
+0.3 0.3 0.3
+0.8 0.8 0.8
+0.2 0.2 0.2
+0.85 0.85 0.85
+0.5 0.5 0.5
+1.0 1.0 1.0

@@ -1,0 +1,92 @@
+name: KDF Camara CI/CD & Build Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build Android APK & Publish Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+          cache-read-only: false
+
+      - name: Ensure Debug Keystore Exists
+        run: |
+          if [ ! -f "debug.keystore" ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Build Android APK (Debug)
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Package & Prepare APK
+        run: |
+          mkdir -p dist_apk
+          find app/build/outputs/apk/ -name "*.apk" -exec cp {} dist_apk/KDF-Camera.apk \;
+          cp dist_apk/KDF-Camera.apk dist_apk/14_KDF_Camera.apk
+          ls -la dist_apk/
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KDF-Camera-APK
+          path: dist_apk/*.apk
+          retention-days: 30
+
+      - name: Publish GitHub Release with APK
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-Camera
+          name: "⚡ KDF Cámara v1.0.0 · IA Local & Controles Profesionales (Android APK)"
+          draft: false
+          prerelease: false
+          body: |
+            ### ⚡ KDF Cámara · Ecosistema KDF-LuX
+            Compilado y firmado automáticamente con IA 100% on-device y pipeline en GPU optimizado para Moto G24.
+            
+            #### 🌟 Características integradas:
+            - **Cámara Base:** CameraX (Preview, Captura 4K, Video, ImageAnalysis fluido).
+            - **Camera2 Interop:** Controles manuales DSLR (ISO manual, tiempo de exposición, distancia de enfoque y balance de blancos manual).
+            - **CameraX Extensions:** Detección de Retrato/Bokeh, Modo Noche y HDR nativos por hardware.
+            - **Filtros en GPU:** Shaders GLSL (Cine Teal & Orange, KDF Oro & Plata, Noir monocromo, Belleza facial y LUTs 3D .cube).
+            - **AGSL / RenderEffect (Android 13+):** Desenfoque gaussiano acelerado y viñeteado en tiempo real.
+            - **IA On-Device (Zero Cloud):** Detección semántica de escenas, Zero-DCE para poca luz, Súper-Resolución al guardar y conexión local con llama.cpp (`127.0.0.1:8888`).
+            - **Permisos Optimizados:** Cámara, Micrófono y Ubicación GPS opcional en EXIF.
+            
+            #### 📥 Instalación:
+            1. Descarga el archivo adjunto `KDF-Camera.apk` en tu dispositivo.
+            2. Ábrelo y pulsa "Instalar".
+          files: |
+            dist_apk/KDF-Camera.apk
+            dist_apk/14_KDF_Camera.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

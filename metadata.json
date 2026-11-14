@@ -1,8 +1,8 @@
 {
-  "name": "Camara KDF",
-  "description": "Advanced intelligent camera featuring real-time semantic scene detection, generative AI filters, and automated on-device image enhancement technology.",
+  "name": "KDF Camara IA",
+  "description": "Cámara fotográfica profesional con IA 100% local, CameraX, Camera2 Interop, filtros GPU GLSL, LUTs 3D, AGSL y optimización fluida para Moto G24.",
   "requestFramePermissions": [],
   "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+    "MAJOR_CAPABILITY_LOCAL_ON_DEVICE_AI"
   ]
 }
