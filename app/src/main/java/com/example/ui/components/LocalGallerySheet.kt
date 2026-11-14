@@ -48,6 +48,7 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.ViewModule
@@ -904,6 +905,37 @@ fun LocalGallerySheet(
                             Icon(imageVector = Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(13.dp))
                             Spacer(modifier = Modifier.width(3.dp))
                             Text("Analizar IA", fontSize = 10.sp)
+                        }
+
+                        // Share Photo Intent button
+                        IconButton(
+                            onClick = {
+                                try {
+                                    val file = java.io.File(photo.filePath)
+                                    if (!file.exists()) {
+                                        Toast.makeText(context, "El archivo de imagen no existe en disco", Toast.LENGTH_SHORT).show()
+                                        return@IconButton
+                                    }
+                                    val authority = "${context.packageName}.fileprovider"
+                                    val uri = androidx.core.content.FileProvider.getUriForFile(context, authority, file)
+                                    val shareIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                        type = "image/*"
+                                        putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                                        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    }
+                                    val chooser = android.content.Intent.createChooser(shareIntent, "Compartir foto KDF")
+                                    context.startActivity(chooser)
+                                } catch (e: Exception) {
+                                    Toast.makeText(context, "Error al compartir: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            modifier = Modifier.testTag("gallery_share_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = "Compartir Foto",
+                                tint = KdfGoldPrimary
+                            )
                         }
 
                         // Copy Metadata to Clipboard button
